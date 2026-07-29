@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Random Quote Generator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      width: 400px;
+      padding: 35px;
+      text-align: center;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin-bottom: 25px;
+      color: #222;
+    }
+
+    #quoteText {
+      font-size: 19px;
+      line-height: 1.6;
+      color: #333;
+      margin: 25px 0;
+    }
+
+    #quoteAuthor {
+      font-size: 15px;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    button {
+      background: #222;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Random Quote Generator</h2>
+
+    <div id="quoteText">
+      "Click the button to get a quote."
+    </div>
+
+    <div id="quoteAuthor">- Ready</div>
+
+    <button onclick="getRandomQuote()">New Quote</button>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+      { text: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
+      { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+      { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+      { text: "Experience is the name everyone gives to their mistakes.", author: "Oscar Wilde" },
+      { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+      { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+      { text: "Stay hungry, stay foolish.", author: "Stewart Brand" }
+    ];
+
+    function getRandomQuote() {
+      let index = Math.floor(Math.random() * quotes.length);
+      let quote = quotes[index];
+
+      document.getElementById("quoteText").innerHTML = `"${quote.text}"`;
+      document.getElementById("quoteAuthor").innerHTML = `- ${quote.author}`;
+    }
+  </script>
+
+</body>
+
+</html>
