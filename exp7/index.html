@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Experiment 7: Task Manager (Angular)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .box { max-width: 480px; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+    input { padding: 6px; font-size: 14px; }
+    button { padding: 6px 12px; margin-left: 4px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; }
+    span { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Task Manager</h2>
+
+    <!-- CREATE -->
+    <div>
+      <input id="newTask" placeholder="Enter new task" />
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <hr />
+
+    <!-- READ, UPDATE & DELETE -->
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = [
+      { id: 1, title: 'Learn Angular components' },
+      { id: 2, title: 'Understand 4 types of data binding' }
+    ];
+    let nextId = 3;
+    let editingId = null;
+
+    function render() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      tasks.forEach(task => {
+        const li = document.createElement('li');
+
+        if (editingId === task.id) {
+          // UPDATE MODE
+          const input = document.createElement('input');
+          input.id = `edit-${task.id}`;
+          input.value = task.title;
+
+          const saveBtn = document.createElement('button');
+          saveBtn.textContent = 'Save';
+          saveBtn.onclick = () => saveEdit(task.id);
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.onclick = () => { editingId = null; render(); };
+
+          li.appendChild(input);
+          li.appendChild(saveBtn);
+          li.appendChild(cancelBtn);
+        } else {
+          // VIEW MODE
+          const span = document.createElement('span');
+          span.textContent = task.title;
+
+          const editBtn = document.createElement('button');
+          editBtn.textContent = 'Edit';
+          editBtn.onclick = () => { editingId = task.id; render(); };
+
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'Delete';
+          delBtn.onclick = () => deleteTask(task.id);
+
+          li.appendChild(span);
+          li.appendChild(editBtn);
+          li.appendChild(delBtn);
+        }
+
+        list.appendChild(li);
+      });
+    }
+
+    // CREATE
+    function addTask() {
+      const input = document.getElementById('newTask');
+      const val = input.value.trim();
+      if (!val) return;
+      tasks.push({ id: nextId++, title: val });
+      input.value = '';
+      render();
+    }
+
+    // UPDATE
+    function saveEdit(id) {
+      const input = document.getElementById(`edit-${id}`);
+      const task = tasks.find(t => t.id === id);
+      if (task && input.value.trim()) {
+        task.title = input.value.trim();
+      }
+      editingId = null;
+      render();
+    }
+
+    // DELETE
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
