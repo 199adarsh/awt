@@ -1,0 +1,37 @@
+<!--
+  EXPERIMENT NO: 07 - Angular Task Manager App
+
+  CONCEPTS:
+  - Interpolation: {{ task.title }}
+  - Event Binding: (click)="addTask()", (click)="deleteTask()"
+  - Two-Way Binding: [(ngModel)]="newTaskTitle", [(ngModel)]="editingTitle"
+  - Structural Directives: *ngFor (repeater) and *ngIf (conditional)
+-->
+<h2>Task Manager</h2>
+
+<!-- CREATE -->
+<div>
+  <input [(ngModel)]="newTaskTitle" placeholder="Enter new task" />
+  <button (click)="addTask()">Add Task</button>
+</div>
+
+<hr />
+
+<!-- READ, UPDATE & DELETE -->
+<ul>
+  <li *ngFor="let task of tasks">
+    <!-- View Mode -->
+    <ng-container *ngIf="editingTask !== task">
+      <span>{{ task.title }}</span>
+      <button (click)="startEdit(task)">Edit</button>
+      <button (click)="deleteTask(task.id)">Delete</button>
+    </ng-container>
+
+    <!-- UPDATE Mode -->
+    <ng-container *ngIf="editingTask === task">
+      <input [(ngModel)]="editingTitle" />
+      <button (click)="saveEdit()">Save</button>
+      <button (click)="cancelEdit()">Cancel</button>
+    </ng-container>
+  </li>
+</ul>
