@@ -1,0 +1,91 @@
+<!--
+  FILE STRUCTURE:
+  exp8/
+  └── index.html
+
+  INSTALLATION:
+  None required (uses CDN libraries).
+  Optional: Start exp5 backend (`node app.js`) at http://localhost:3000 to fetch real books.
+
+  HOW TO RUN:
+  Double click index.html or open via Live Server/browser.
+
+  HOW TO TEST:
+  1. Click "Home": Publicly accessible page loads.
+  2. Click "Dashboard (Protected)": Unauthenticated -> triggers CanActivate Guard alert and redirects to Home.
+  3. Click "Login": Simulates storing JWT token in localStorage.
+  4. Click "Dashboard (Protected)": Allowed -> calls DataService to load & render books list.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Angular Routing & Guard</title>
+  <style>
+    nav { margin-bottom: 15px; }
+    nav a { margin-right: 10px; cursor: pointer; color: blue; text-decoration: underline; }
+    .box { border: 1px solid #ccc; padding: 15px; width: 350px; }
+  </style>
+</head>
+<body>
+  <h2>Angular Router & Service Demo</h2>
+  <nav>
+    <a onclick="navigate('home')">Home</a>
+    <a onclick="navigate('dashboard')">Dashboard (Protected)</a>
+    <button id="authBtn" onclick="toggleAuth()">Login</button>
+  </nav>
+
+  <div id="outlet" class="box"></div>
+
+  <script>
+    // Auth Guard
+    function canActivate() {
+      return !!localStorage.getItem('token');
+    }
+
+    function toggleAuth() {
+      if (localStorage.getItem('token')) {
+        localStorage.removeItem('token');
+      } else {
+        localStorage.setItem('token', 'sample-jwt-token');
+      }
+      updateAuthBtn();
+      navigate(window.currentRoute || 'home');
+    }
+
+    function updateAuthBtn() {
+      document.getElementById('authBtn').innerText = localStorage.getItem('token') ? 'Logout' : 'Login';
+    }
+
+    // DataService
+    async function getBooks() {
+      try {
+        const res = await fetch('http://localhost:3000/api/books');
+        return await res.json();
+      } catch (e) {
+        return [{ id: 1, title: 'Mock Book 1' }, { id: 2, title: 'Mock Book 2' }];
+      }
+    }
+
+    // Router Navigation
+    async function navigate(route) {
+      window.currentRoute = route;
+      const outlet = document.getElementById('outlet');
+      if (route === 'dashboard') {
+        if (!canActivate()) {
+          alert('Access Denied! Redirecting to Home.');
+          return navigate('home');
+        }
+        outlet.innerHTML = '<h3>Dashboard (Protected)</h3><p>Loading books from DataService...</p>';
+        const books = await getBooks();
+        outlet.innerHTML = '<h3>Dashboard (Protected)</h3><ul>' +
+          books.map(b => `<li>${b.title}</li>`).join('') + '</ul>';
+      } else {
+        outlet.innerHTML = '<h3>Home Component</h3><p>Publicly accessible page.</p>';
+      }
+    }
+
+    updateAuthBtn();
+    navigate('home');
+  </script>
+</body>
+</html>
