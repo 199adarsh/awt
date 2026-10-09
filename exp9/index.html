@@ -1,0 +1,83 @@
+<!--
+  FILE STRUCTURE:
+  exp9/
+  └── index.html
+
+  INSTALLATION:
+  None required (uses CDN React 18 & Babel).
+  Optional: Start exp5 backend (`node app.js`) at http://localhost:3000 to fetch real books.
+
+  HOW TO RUN:
+  Double click index.html or open via Live Server/browser.
+
+  HOW TO TEST:
+  1. Default View: Displays Home functional component.
+  2. Click "Books": Switches view via React state (SPA) without page reload.
+  3. API Fetch: useEffect triggers REST API fetch from http://localhost:3000/api/books (falls back to mock books if offline).
+  4. Render: List items rendered dynamically using .map() with unique key prop.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>React SPA</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    nav { margin-bottom: 15px; }
+    nav a { margin-right: 10px; cursor: pointer; color: blue; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function Home() {
+      return <h3>Home Page: Welcome to React SPA</h3>;
+    }
+
+    function Books() {
+      const [books, setBooks] = useState([]);
+
+      useEffect(() => {
+        fetch('http://localhost:3000/api/books')
+          .then(res => res.json())
+          .then(data => setBooks(data))
+          .catch(() => setBooks([
+            { id: 1, title: 'The Alchemist', author: 'Paulo Coelho' },
+            { id: 2, title: 'Clean Code', author: 'Robert C. Martin' }
+          ]));
+      }, []);
+
+      return (
+        <div>
+          <h3>Books List</h3>
+          <ul>
+            {books.map(b => (
+              <li key={b.id}>{b.title} — {b.author}</li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    function App() {
+      const [view, setView] = useState('home');
+
+      return (
+        <div>
+          <nav>
+            <a onClick={() => setView('home')}>Home</a> | 
+            <a onClick={() => setView('books')}> Books</a>
+          </nav>
+          {view === 'home' ? <Home /> : <Books />}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
